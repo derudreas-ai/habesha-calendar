@@ -15,19 +15,12 @@ export function toGeez(num) {
   if (num <= 0) return String(num);
   const ones = ["", "፩", "፪", "፫", "፬", "፭", "፮", "፯", "፰", "፱"];
   const tens = ["", "፲", "፳", "፴", "፵", "፶", "፷", "፯", "፰", "፺"];
-
-  const below100 = (n) => {
-    const t = Math.floor(n / 10);
-    const o = n % 10;
-    return (tens[t] || "") + (ones[o] || "");
-  };
-
+  const below100 = (n) => (tens[Math.floor(n / 10)] || "") + (ones[n % 10] || "");
   if (num < 100) return below100(num);
   if (num < 10000) {
     const h = Math.floor(num / 100);
     const rem = num % 100;
-    const hStr = (h === 1 ? "" : below100(h)) + "፻";
-    return hStr + (rem ? below100(rem) : "");
+    return (h === 1 ? "" : below100(h)) + "፻" + (rem ? below100(rem) : "");
   }
   return String(num);
 }
@@ -96,37 +89,59 @@ export function getFasikaEthDate(ethYear) {
 }
 
 export const FIXED_ETH_HOLIDAYS = {
-  "1-1": { am: "እንቁጣጣሽ (አዲስ ዓመት)", en: "Enkutatash", type: "holiday", icon: "cross_gold" },
-  "1-17": { am: "መስቀል", en: "Meskel", type: "holiday", icon: "cross_fire" },
-  "4-29": { am: "ገና (ልደት)", en: "Genna / Christmas", type: "holiday", icon: "cross_gold" },
-  "5-11": { am: "ጥምቀት", en: "Timkat / Epiphany", type: "holiday", icon: "cross_gold" },
-  "5-12": { am: "ቃና ዘገሊላ", en: "Qana Zegelila", type: "holiday", icon: "cross_gold" },
-  "6-23": { am: "የዓድዋ ድል በዓል", en: "Adwa Victory Day", type: "holiday", icon: "cross_gold" },
-  "8-27": { am: "የአርበኞች ቀን", en: "Patriots Day", type: "holiday", icon: "cross_gold" },
-  "9-20": { am: "ግንቦት 20", en: "Ginbot 20", type: "holiday", icon: "cross_gold" }
+  "1-1": { am: "እንቁጣጣሽ (አዲስ ዓመት)", en: "Enkutatash", type: "holiday" },
+  "1-17": { am: "መስቀል", en: "Meskel", type: "holiday" },
+  "4-29": { am: "ገና (ልደት)", en: "Genna / Christmas", type: "holiday" },
+  "5-11": { am: "ጥምቀት", en: "Timkat / Epiphany", type: "holiday" },
+  "5-12": { am: "ቃና ዘገሊላ", en: "Qana Zegelila", type: "holiday" },
+  "6-23": { am: "የዓድዋ ድል በዓል", en: "Adwa Victory Day", type: "holiday" },
+  "8-27": { am: "የአርበኞች ቀን", en: "Patriots Day", type: "holiday" },
+  "9-20": { am: "ግንቦት 20", en: "Ginbot 20", type: "holiday" }
 };
 
+// Complete 1–30 monthly commemorations (customizable per tradition)
 export const MONTHLY_COMMEMORATIONS = {
-  1: { am: "ልደታ", en: "Lidata", type: "commemoration", icon: "cross" },
-  3: { am: "በዓለ እግዚአብሔር አብ", en: "God the Father", type: "commemoration", icon: "cross" },
-  5: { am: "አቡነ ገብረ መንፈስ ቅዱስ", en: "Abune Gebre Menfes Kidus", type: "commemoration", icon: "cross" },
-  7: { am: "ሥላሴ", en: "Selassie", type: "commemoration", icon: "cross" },
-  12: { am: "ቅዱስ ሚካኤል", en: "St. Michael", type: "commemoration", icon: "cross" },
-  13: { am: "እግዚአብሔር አብ", en: "God the Father", type: "commemoration", icon: "cross" },
-  14: { am: "አቡነ አረጋዊ", en: "Abune Aregawi", type: "commemoration", icon: "cross" },
-  16: { am: "ኪዳነ ምሕረት", en: "Kidane Mehret", type: "commemoration", icon: "cross" },
-  19: { am: "ቅዱስ ገብርኤል", en: "St. Gabriel", type: "commemoration", icon: "cross" },
-  21: { am: "ቅድስት ማርያም", en: "St. Mary", type: "commemoration", icon: "cross" },
-  23: { am: "ቅዱስ ጊዮርጊስ", en: "St. George", type: "commemoration", icon: "cross" },
-  24: { am: "ተክለ ሃይማኖት", en: "Tekle Haymanot", type: "commemoration", icon: "cross" },
-  27: { am: "መድኃኔዓለም", en: "Medhane Alem", type: "commemoration", icon: "cross_fire" },
-  29: { am: "በዓለ ወልድ / አርሴማ", en: "Feast of the Son / Arsima", type: "commemoration", icon: "cross" },
-  30: { am: "መጥምቁ ዮሐንስ", en: "St. John", type: "commemoration", icon: "cross" }
+  1: { am: "ልደታ", en: "Lidata", type: "commemoration" },
+  2: { am: "ታዴዎስ", en: "Thaddeus", type: "commemoration" },
+  3: { am: "በዓለ እግዚአብሔር አብ", en: "God the Father", type: "commemoration" },
+  4: { am: "ዮሐንስ ወልደ ነጎድጓድ", en: "St. John the Evangelist", type: "commemoration" },
+  5: { am: "አቡነ ገብረ መንፈስ ቅዱስ", en: "Abune Gebre Menfes Kidus", type: "commemoration" },
+  6: { am: "ቁስቋም", en: "Kuskwam", type: "commemoration" },
+  7: { am: "ሥላሴ", en: "Selassie (Trinity)", type: "commemoration" },
+  8: { am: "አባ ኪሮስ", en: "Abba Kiros", type: "commemoration" },
+  9: { am: "አስተርእዮ / ቶማስ", en: "Thomas", type: "commemoration" },
+  10: { am: "መስቀለ ኢየሱስ", en: "Cross of Jesus", type: "commemoration" },
+  11: { am: "ሐና እና ኢያቄም", en: "Hannah & Joachim", type: "commemoration" },
+  12: { am: "ቅዱስ ሚካኤል", en: "St. Michael", type: "commemoration" },
+  13: { am: "እግዚአብሔር አብ / ዘካርያስ", en: "God the Father / Zechariah", type: "commemoration" },
+  14: { am: "አቡነ አረጋዊ / ገብረ ክርስቶስ", en: "Abune Aregawi", type: "commemoration" },
+  15: { am: "ቂርቆስ", en: "Kirkos", type: "commemoration" },
+  16: { am: "ኪዳነ ምሕረት", en: "Kidane Mehret", type: "commemoration" },
+  17: { am: "እስጢፋኖስ", en: "Stephen", type: "commemoration" },
+  18: { am: "ኤውስጣቴዎስ", en: "Ewostatewos", type: "commemoration" },
+  19: { am: "ቅዱስ ገብርኤል", en: "St. Gabriel", type: "commemoration" },
+  20: { am: "ሕንጸተ ቤተክርስቲያን", en: "Consecration of Church", type: "commemoration" },
+  21: { am: "ቅድስት ማርያም", en: "St. Mary", type: "commemoration" },
+  22: { am: "ቅዱስ ዑራኤል / ደቅስዮስ", en: "St. Urael", type: "commemoration" },
+  23: { am: "ቅዱስ ጊዮርጊስ", en: "St. George", type: "commemoration" },
+  24: { am: "ተክለ ሃይማኖት", en: "Tekle Haymanot", type: "commemoration" },
+  25: { am: "መርቆሬዎስ", en: "Merkorios", type: "commemoration" },
+  26: { am: "አባ ሰላማ / ዮሴፍ", en: "Abba Selama", type: "commemoration" },
+  27: { am: "መድኃኔዓለም", en: "Medhane Alem", type: "commemoration" },
+  28: { am: "አማኑኤል", en: "Emmanuel", type: "commemoration" },
+  29: { am: "በዓለ ወልድ / አርሴማ", en: "Feast of the Son / Arsima", type: "commemoration" },
+  30: { am: "መጥምቁ ዮሐንስ", en: "St. John the Baptist", type: "commemoration" }
+};
+
+export const PAGUME_COMMEMORATION = {
+  am: "ጳጉሜ — ዓመታዊ የመሰናበቻ/የተስፋ ቀናት",
+  en: "Pagume — Epagomenal Days",
+  type: "commemoration"
 };
 
 export const SPECIAL_OVERRIDES = {
-  "12-4": { am: "ቅድስት አርሴማ", en: "St. Arsima", type: "holiday", icon: "cross_gold" },
-  "3-3": { am: "እግዚአብሔር አብ (ዓመታዊ)", en: "God the Father (Annual)", type: "holiday", icon: "cross_gold" }
+  "12-4": { am: "ቅድስት አርሴማ (ዓመታዊ)", en: "St. Arsima (Annual)", type: "holiday" },
+  "3-3": { am: "እግዚአብሔር አብ (ዓመታዊ)", en: "God the Father (Annual)", type: "holiday" }
 };
 
 export function getEventsForEthDate(year, month, day, showMonthly = true) {
@@ -137,46 +152,12 @@ export function getEventsForEthDate(year, month, day, showMonthly = true) {
 
   const fasika = getFasikaEthDate(year);
   if (fasika.month === month && fasika.day === day) {
-    out.push({ am: "ፋሲካ (ትንሣኤ)", en: "Fasika (Easter)", type: "holiday", icon: "cross_fire" });
+    out.push({ am: "ፋሲካ (ትንሣኤ)", en: "Fasika (Easter)", type: "holiday" });
   }
 
-  if (showMonthly && MONTHLY_COMMEMORATIONS[day]) {
-    out.push(MONTHLY_COMMEMORATIONS[day]);
+  if (showMonthly) {
+    if (month === 13) out.push(PAGUME_COMMEMORATION);
+    else if (MONTHLY_COMMEMORATIONS[day]) out.push(MONTHLY_COMMEMORATIONS[day]);
   }
   return out;
-}
-
-export function getSvgMarkup(iconKey = "cross", isHoliday = false, styleMode = "cross") {
-  if (styleMode === "clean") return "";
-
-  const accent = isHoliday || iconKey === "cross_gold" || iconKey === "cross_fire"
-    ? "var(--gold)"
-    : "var(--teal)";
-  const fillSoft = isHoliday || iconKey === "cross_gold" || iconKey === "cross_fire"
-    ? "rgba(229, 184, 75, 0.14)"
-    : "rgba(31, 163, 139, 0.12)";
-
-  if (styleMode === "minimal") {
-    return `
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="${accent}" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-        <path d="M12 4v16M5 12h14"/>
-      </svg>
-    `;
-  }
-
-  const rays = iconKey === "cross_fire"
-    ? `<path d="M8.2 8.2l2.1 2.1M23.8 8.2l-2.1 2.1M8.2 23.8l2.1-2.1M23.8 23.8l-2.1-2.1" stroke="${accent}" stroke-width="1.6" stroke-linecap="round"/>`
-    : "";
-
-  return `
-    <svg viewBox="0 0 32 32" width="24" height="24" fill="none" aria-hidden="true">
-      <circle cx="16" cy="16" r="13.5" fill="${fillSoft}" stroke="${accent}" stroke-width="1.3"/>
-      <path
-        d="M14.2 5.5h3.6v5.2h5.2v3.6h-5.2v5.2h-3.6v-5.2H9v-3.6h5.2V5.5z"
-        fill="${accent}"
-      />
-      <circle cx="16" cy="16" r="2.2" fill="var(--surface)"/>
-      ${rays}
-    </svg>
-  `;
 }

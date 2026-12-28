@@ -6,5 +6,11 @@
   "background_color": "#140b12",
   "theme_color": "#9e1f33",
   "lang": "am",
-  "icons": []
+  "icons": [
+    {
+      "src": "./assets/icons/ethiopian-cross.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }

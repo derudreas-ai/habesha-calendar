@@ -88,6 +88,31 @@ export function getFasikaEthDate(ethYear) {
   return jdnToEthiopian(jdn);
 }
 
+export function getFastingInfo(ethYear, ethMonth, ethDay, jdn) {
+  const dow = (jdn + 1) % 7; // 0=Sun, 3=Wed, 5=Fri
+  const fasika = getFasikaEthDate(ethYear);
+  const fasikaJDN = ethiopianToJDN(fasika.year, fasika.month, fasika.day);
+  const diffFromFasika = jdn - fasikaJDN;
+
+  // ዐቢይ ጾም (55 days before Fasika up to day before Fasika)
+  if (diffFromFasika >= -55 && diffFromFasika < 0) {
+    return { isFast: true, labelAm: "ጾም (ዐቢይ ጾም)", labelEn: "Fast (Great Lent)" };
+  }
+  // ጾመ ፍልሰታ (Nehase 1 - 15)
+  if (ethMonth === 12 && ethDay >= 1 && ethDay <= 15) {
+    return { isFast: true, labelAm: "ጾም (ፍልሰታ)", labelEn: "Fast (Assumption)" };
+  }
+  // ጾመ ነቢያት / ገና (Hidar 15 - Tahsas 28)
+  if ((ethMonth === 3 && ethDay >= 15) || (ethMonth === 4 && ethDay <= 28)) {
+    return { isFast: true, labelAm: "ጾም (ነቢያት / ገና)", labelEn: "Fast (Nativity)" };
+  }
+  // Weekly Wednesday & Friday fast (except Fasika itself)
+  if ((dow === 3 || dow === 5) && diffFromFasika !== 0) {
+    return { isFast: true, labelAm: "ጾም (ረቡዕ/ዓርብ)", labelEn: "Fast (Wed/Fri)" };
+  }
+  return { isFast: false, labelAm: "ፍስክ", labelEn: "Non-fasting" };
+}
+
 export const FIXED_ETH_HOLIDAYS = {
   "1-1": { am: "እንቁጣጣሽ (አዲስ ዓመት)", en: "Enkutatash", type: "holiday" },
   "1-17": { am: "መስቀል", en: "Meskel", type: "holiday" },
@@ -99,14 +124,13 @@ export const FIXED_ETH_HOLIDAYS = {
   "9-20": { am: "ግንቦት 20", en: "Ginbot 20", type: "holiday" }
 };
 
-// Complete 1–30 monthly commemorations (customizable per tradition)
 export const MONTHLY_COMMEMORATIONS = {
   1: { am: "ልደታ", en: "Lidata", type: "commemoration" },
   2: { am: "ታዴዎስ", en: "Thaddeus", type: "commemoration" },
   3: { am: "በዓለ እግዚአብሔር አብ", en: "God the Father", type: "commemoration" },
   4: { am: "ዮሐንስ ወልደ ነጎድጓድ", en: "St. John the Evangelist", type: "commemoration" },
   5: { am: "አቡነ ገብረ መንፈስ ቅዱስ", en: "Abune Gebre Menfes Kidus", type: "commemoration" },
-  6: { am: "ቁስቋም", en: "Kuskwam", type: "commemoration" },
+  6: { am: "ቁስቋም · ቅድስት አርሴማ", en: "Kuskwam · St. Arsima", type: "commemoration" },
   7: { am: "ሥላሴ", en: "Selassie (Trinity)", type: "commemoration" },
   8: { am: "አባ ኪሮስ", en: "Abba Kiros", type: "commemoration" },
   9: { am: "አስተርእዮ / ቶማስ", en: "Thomas", type: "commemoration" },

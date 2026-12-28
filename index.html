@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="am">
+<html lang="am" data-theme="habesha">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#7c1d2b" />
+  <meta name="theme-color" content="#9e1f33" />
   <title>ሐበሻ ካላንደር | Habesha Calendar</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="styles.css" />
@@ -21,6 +21,12 @@
     </div>
     <div class="actions">
       <button id="btnToday" type="button" class="btn btn-gold">ዛሬ</button>
+      <select id="themeSelect" class="theme-select" aria-label="Background Theme">
+        <option value="habesha">🎨 ሐበሻ ወርቅ</option>
+        <option value="royal">✝️ ሰማያዊ & ወርቅ</option>
+        <option value="parchment">📜 ብራና (Light)</option>
+        <option value="oled">🌑 OLED ጥቁር</option>
+      </select>
       <button id="btnToggleGeez" type="button" class="btn btn-ghost">ግዕዝ: ON</button>
       <button id="btnToggleMonthly" type="button" class="btn btn-ghost active">መታሰቢያ: ON</button>
       <button id="btnExportNotes" type="button" class="btn btn-ghost">Backup</button>
@@ -34,8 +40,8 @@
       <div class="cal-head">
         <button id="btnPrevMonth" type="button" class="icon-btn">‹</button>
         <div class="month-title">
-          <h2 id="monthHeading">መስከረም 2019</h2>
-          <small id="monthSubHeading">Gregorian range</small>
+          <h2 id="monthHeading">መስከረም</h2>
+          <small id="monthSubHeading"></small>
         </div>
         <button id="btnNextMonth" type="button" class="icon-btn">›</button>
       </div>
@@ -54,7 +60,6 @@
     </section>
   </main>
 
-  <!-- Bottom Sheet for Selected Day -->
   <div id="daySheet" class="sheet-backdrop" aria-hidden="true">
     <div class="sheet-card">
       <div class="sheet-handle"></div>

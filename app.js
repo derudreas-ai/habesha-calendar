@@ -8,6 +8,7 @@ import {
   jdnToEthiopian,
   ethiopianMonthDays,
   getEventsForEthDate,
+  getFastingInfo,
   toGeez
 } from "./calendar-data.js";
 
@@ -40,11 +41,12 @@ function renderCrossIcon(isHoliday = false) {
 
 function renderTodayStrip() {
   const evs = getEventsForEthDate(todayEth.year, todayEth.month, todayEth.day, showMonthly);
+  const fast = getFastingInfo(todayEth.year, todayEth.month, todayEth.day, todayJDN);
   const label = evs.length ? evs.map((e) => e.am).join(" · ") : "ዕለታዊ ቀን";
   $("todayStrip").innerHTML = `
     <div>
       <strong>ዛሬ: ${ETH_MONTHS_AM[todayEth.month - 1]} ${fmtNum(todayEth.day)}, ${fmtNum(todayEth.year)} ዓ.ም</strong>
-      <div style="color:var(--muted);font-size:0.88rem;">${now.toDateString()}</div>
+      <div style="color:var(--muted);font-size:0.88rem;">${now.toDateString()} · <span style="color:var(--gold);">${fast.labelAm}</span></div>
     </div>
     <div style="color:var(--gold);font-weight:600;">${label}</div>
   `;
@@ -79,6 +81,7 @@ function renderCalendar() {
     const g = jdnToGregorian(jdn);
     const key = `${viewYear}-${viewMonth}-${d}`;
     const events = getEventsForEthDate(viewYear, viewMonth, d, showMonthly);
+    const fast = getFastingInfo(viewYear, viewMonth, d, jdn);
     const hasHoliday = events.some((e) => e.type === "holiday");
     const hasComm = events.some((e) => e.type === "commemoration");
     const hasNote = Boolean(notes[key]);
@@ -93,22 +96,28 @@ function renderCalendar() {
       </div>
       <div class="day-bottom">
         <div class="dots">
-          ${hasHoliday ? '<span class="dot holiday"></span>' : ""}
-          ${hasComm ? '<span class="dot"></span>' : ""}
-          ${hasNote ? '<span class="dot note"></span>' : ""}
+          ${hasHoliday ? '<span class="dot holiday" title="በዓል"></span>' : ""}
+          ${hasComm ? '<span class="dot" title="መታሰቢያ"></span>' : ""}
+          ${fast.isFast ? '<span class="dot fast" title="ጾም"></span>' : ""}
+          ${hasNote ? '<span class="dot note" title="ማስታወሻ"></span>' : ""}
         </div>
         ${renderCrossIcon(hasHoliday)}
       </div>
     `;
-    cell.addEventListener("click", () => openDaySheet(viewYear, viewMonth, d, g));
+    cell.addEventListener("click", () => openDaySheet(viewYear, viewMonth, d, jdn, g));
     grid.appendChild(cell);
   }
 }
 
-function openDaySheet(y, m, d, g) {
+function openDaySheet(y, m, d, jdn, g) {
   selectedKey = `${y}-${m}-${d}`;
   $("sheetTitle").textContent = `${ETH_MONTHS_AM[m - 1]} ${fmtNum(d)}, ${fmtNum(y)} ዓ.ም`;
   $("sheetSub").textContent = `Gregorian: ${g.year}-${String(g.month).padStart(2, "0")}-${String(g.day).padStart(2, "0")}`;
+
+  const fast = getFastingInfo(y, m, d, jdn);
+  const badge = $("sheetFastBadge");
+  badge.textContent = `${fast.labelAm} · ${fast.labelEn}`;
+  badge.className = `fast-pill ${fast.isFast ? "fast" : "non-fast"}`;
 
   const events = getEventsForEthDate(y, m, d, showMonthly);
   $("sheetEvents").innerHTML = events.length

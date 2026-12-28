@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#7c1d2b" />
+  <title>ሐበሻ ካላንደር | Habesha Calendar</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="tibeb-bar"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="emblem">፨</div>
+      <div>
+        <h1>ሐበሻ ካላንደር</h1>
+        <p>Offline Ethiopian Calendar · በዓላት & መታሰቢያዎች</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="btnToday" type="button" class="btn btn-gold">ዛሬ</button>
+      <button id="btnToggleGeez" type="button" class="btn btn-ghost">ግዕዝ: ON</button>
+      <button id="btnToggleMonthly" type="button" class="btn btn-ghost active">መታሰቢያ: ON</button>
+      <button id="btnExportNotes" type="button" class="btn btn-ghost">Backup</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="today-strip" id="todayStrip"></section>
+
+    <section class="cal-card">
+      <div class="cal-head">
+        <button id="btnPrevMonth" type="button" class="icon-btn">‹</button>
+        <div class="month-title">
+          <h2 id="monthHeading">መስከረም 2019</h2>
+          <small id="monthSubHeading">Gregorian range</small>
+        </div>
+        <button id="btnNextMonth" type="button" class="icon-btn">›</button>
+      </div>
+
+      <div class="weekdays" id="weekdaysRow"></div>
+      <div class="days-grid" id="daysGrid"></div>
+    </section>
+
+    <section class="converter-card">
+      <h3>⇄ ፈጣን የቀን ልወጣ (Ethiopian ↔ Gregorian)</h3>
+      <div class="conv-row">
+        <input id="convEthDate" type="text" placeholder="ምሳሌ: 2019-01-01" />
+        <button id="btnToGreg" type="button" class="btn btn-primary">ወደ Gregorian</button>
+        <span id="convResult" class="conv-result">-</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Sheet for Selected Day -->
+  <div id="daySheet" class="sheet-backdrop" aria-hidden="true">
+    <div class="sheet-card">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div>
+          <h3 id="sheetTitle">ቀን</h3>
+          <small id="sheetSub"></small>
+        </div>
+        <button id="btnCloseSheet" type="button" class="icon-btn">✕</button>
+      </div>
+
+      <div id="sheetEvents" class="sheet-events"></div>
+
+      <div class="note-box">
+        <label for="noteInput">የግል ማስታወሻ (Offline ይቀመጣል)</label>
+        <textarea id="noteInput" rows="3" placeholder="የዛሬ ማስታወሻ ወይም ማሳሰቢያ ይጻፉ..."></textarea>
+        <div class="row">
+          <button id="btnSaveNote" type="button" class="btn btn-primary">አስቀምጥ</button>
+          <button id="btnDeleteNote" type="button" class="btn btn-danger">ሰርዝ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+  </script>
+</body>
+</html>

@@ -8,14 +8,12 @@ import {
   jdnToEthiopian,
   ethiopianMonthDays,
   getEventsForEthDate,
-  getSvgMarkup,
   toGeez
 } from "./calendar-data.js";
 
 const $ = (id) => document.getElementById(id);
 const NOTES_KEY = "habesha_cal_notes_v1";
 const THEME_KEY = "habesha_cal_theme_v1";
-const CROSS_KEY = "habesha_cal_cross_v1";
 
 let useGeez = true;
 let showMonthly = true;
@@ -24,9 +22,6 @@ let notes = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}");
 const savedTheme = localStorage.getItem(THEME_KEY) || "habesha";
 document.documentElement.dataset.theme = savedTheme;
 $("themeSelect").value = savedTheme;
-
-let crossStyle = localStorage.getItem(CROSS_KEY) || "cross";
-$("crossStyleSelect").value = crossStyle;
 
 const now = new Date();
 const todayJDN = gregorianToJDN(now.getFullYear(), now.getMonth() + 1, now.getDate());
@@ -37,6 +32,11 @@ let viewMonth = todayEth.month;
 let selectedKey = `${todayEth.year}-${todayEth.month}-${todayEth.day}`;
 
 const fmtNum = (n) => (useGeez ? toGeez(n) : String(n));
+
+function renderCrossIcon(isHoliday = false) {
+  const cls = isHoliday ? "day-cross-img holiday" : "day-cross-img";
+  return `<img src="./assets/icons/ethiopian-cross.png" alt="የኢትዮጵያ መስቀል" class="${cls}" onerror="this.style.display='none'" />`;
+}
 
 function renderTodayStrip() {
   const evs = getEventsForEthDate(todayEth.year, todayEth.month, todayEth.day, showMonthly);
@@ -79,7 +79,6 @@ function renderCalendar() {
     const g = jdnToGregorian(jdn);
     const key = `${viewYear}-${viewMonth}-${d}`;
     const events = getEventsForEthDate(viewYear, viewMonth, d, showMonthly);
-    const primary = events.find((e) => e.type === "holiday") || events[0];
     const hasHoliday = events.some((e) => e.type === "holiday");
     const hasComm = events.some((e) => e.type === "commemoration");
     const hasNote = Boolean(notes[key]);
@@ -98,7 +97,7 @@ function renderCalendar() {
           ${hasComm ? '<span class="dot"></span>' : ""}
           ${hasNote ? '<span class="dot note"></span>' : ""}
         </div>
-        ${getSvgMarkup(primary?.icon || "cross", hasHoliday, crossStyle)}
+        ${renderCrossIcon(hasHoliday)}
       </div>
     `;
     cell.addEventListener("click", () => openDaySheet(viewYear, viewMonth, d, g));
@@ -117,12 +116,12 @@ function openDaySheet(y, m, d, g) {
         .map(
           (e) => `
             <div class="event-chip ${e.type}">
-              ${getSvgMarkup(e.icon || "cross", e.type === "holiday", crossStyle)}
+              ${renderCrossIcon(e.type === "holiday")}
               <div><strong>${e.am}</strong><br><small style="color:var(--muted);">${e.en}</small></div>
             </div>`
         )
         .join("")
-    : `<div class="event-chip">${getSvgMarkup("cross", false, crossStyle)}<small>በዚህ ቀን የተመዘገበ ልዩ በዓል የለም።</small></div>`;
+    : `<div class="event-chip">${renderCrossIcon(false)}<small>በዚህ ቀን የተመዘገበ ልዩ በዓል የለም።</small></div>`;
 
   $("noteInput").value = notes[selectedKey] || "";
   $("daySheet").classList.add("open");
@@ -132,12 +131,6 @@ $("themeSelect").addEventListener("change", (e) => {
   const val = e.target.value;
   document.documentElement.dataset.theme = val;
   localStorage.setItem(THEME_KEY, val);
-});
-
-$("crossStyleSelect").addEventListener("change", (e) => {
-  crossStyle = e.target.value;
-  localStorage.setItem(CROSS_KEY, crossStyle);
-  renderCalendar();
 });
 
 $("btnCloseSheet").addEventListener("click", () => $("daySheet").classList.remove("open"));

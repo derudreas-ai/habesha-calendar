@@ -8,15 +8,21 @@ import {
   jdnToEthiopian,
   ethiopianMonthDays,
   getEventsForEthDate,
+  getSvgMarkup,
   toGeez
 } from "./calendar-data.js";
 
 const $ = (id) => document.getElementById(id);
 const NOTES_KEY = "habesha_cal_notes_v1";
+const THEME_KEY = "habesha_cal_theme_v1";
 
 let useGeez = true;
 let showMonthly = true;
 let notes = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}");
+
+const savedTheme = localStorage.getItem(THEME_KEY) || "habesha";
+document.documentElement.dataset.theme = savedTheme;
+$("themeSelect").value = savedTheme;
 
 const now = new Date();
 const todayJDN = gregorianToJDN(now.getFullYear(), now.getMonth() + 1, now.getDate());
@@ -54,7 +60,7 @@ function renderCalendar() {
   $("monthHeading").textContent = `${ETH_MONTHS_AM[viewMonth - 1]} ${fmtNum(viewYear)} ዓ.ም`;
   $("monthSubHeading").textContent = `${ETH_MONTHS_EN[viewMonth - 1]} · ${firstGreg.month}/${firstGreg.day}/${firstGreg.year} – ${lastGreg.month}/${lastGreg.day}/${lastGreg.year}`;
 
-  const startDow = (firstJDN + 1) % 7; // 0=Sun
+  const startDow = (firstJDN + 1) % 7;
   const grid = $("daysGrid");
   grid.innerHTML = "";
 
@@ -69,45 +75,60 @@ function renderCalendar() {
     const g = jdnToGregorian(jdn);
     const key = `${viewYear}-${viewMonth}-${d}`;
     const events = getEventsForEthDate(viewYear, viewMonth, d, showMonthly);
+    const primary = events.find((e) => e.type === "holiday") || events[0];
     const hasHoliday = events.some((e) => e.type === "holiday");
+    const hasComm = events.some((e) => e.type === "commemoration");
     const hasNote = Boolean(notes[key]);
 
     const cell = document.createElement("button");
     cell.type = "button";
-    cell.className =
-      "day-cell" +
-      (jdn === todayJDN ? " today" : "") +
-      (hasHoliday ? " holiday" : "");
-
+    cell.className = "day-cell" + (jdn === todayJDN ? " today" : "") + (hasHoliday ? " holiday" : "");
     cell.innerHTML = `
       <div class="day-top">
         <span class="day-num">${fmtNum(d)}</span>
         <span class="greg-sub">${g.month}/${g.day}</span>
       </div>
-      <div class="dots">
-        ${hasHoliday ? '<span class="dot holiday"></span>' : ""}
-        ${events.some((e) => e.type === "commemoration") ? '<span class="dot"></span>' : ""}
-        ${hasNote ? '<span class="dot note"></span>' : ""}
+      <div class="day-bottom">
+        <div class="dots">
+          ${hasHoliday ? '<span class="dot holiday"></span>' : ""}
+          ${hasComm ? '<span class="dot"></span>' : ""}
+          ${hasNote ? '<span class="dot note"></span>' : ""}
+        </div>
+        ${getSvgMarkup(primary?.icon || "cross", hasHoliday)}
       </div>
     `;
-    cell.addEventListener("click", () => openDaySheet(viewYear, viewMonth, d, jdn, g));
+    cell.addEventListener("click", () => openDaySheet(viewYear, viewMonth, d, g));
     grid.appendChild(cell);
   }
 }
 
-function openDaySheet(y, m, d, jdn, g) {
+function openDaySheet(y, m, d, g) {
   selectedKey = `${y}-${m}-${d}`;
   $("sheetTitle").textContent = `${ETH_MONTHS_AM[m - 1]} ${fmtNum(d)}, ${fmtNum(y)} ዓ.ም`;
   $("sheetSub").textContent = `Gregorian: ${g.year}-${String(g.month).padStart(2, "0")}-${String(g.day).padStart(2, "0")}`;
 
   const events = getEventsForEthDate(y, m, d, showMonthly);
   $("sheetEvents").innerHTML = events.length
-    ? events.map((e) => `<div class="event-chip ${e.type}"><strong>${e.am}</strong><br><small>${e.en}</small></div>`).join("")
-    : `<div class="event-chip"><small>በዚህ ቀን የተመዘገበ ልዩ በዓል የለም።</small></div>`;
+    ? events
+        .map(
+          (e) => `
+            <div class="event-chip ${e.type}">
+              ${getSvgMarkup(e.icon || "cross", e.type === "holiday")}
+              <div><strong>${e.am}</strong><br><small style="color:var(--muted);">${e.en}</small></div>
+            </div>`
+        )
+        .join("")
+    : `<div class="event-chip">${getSvgMarkup("cross", false)}<small>በዚህ ቀን የተመዘገበ ልዩ በዓል የለም።</small></div>`;
 
   $("noteInput").value = notes[selectedKey] || "";
   $("daySheet").classList.add("open");
 }
+
+$("themeSelect").addEventListener("change", (e) => {
+  const val = e.target.value;
+  document.documentElement.dataset.theme = val;
+  localStorage.setItem(THEME_KEY, val);
+});
 
 $("btnCloseSheet").addEventListener("click", () => $("daySheet").classList.remove("open"));
 $("daySheet").addEventListener("click", (e) => {

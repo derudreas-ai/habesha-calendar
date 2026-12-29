@@ -1,4 +1,4 @@
-const CACHE_NAME = "habesha-calendar-v6";
+const CACHE_NAME = "habesha-calendar-v7";
 const ASSETS = [
   "./",
   "./index.html",
